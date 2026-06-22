@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工作台 - 社区居民信息管理系统</title>
+    <link rel="stylesheet" href="/css/app.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>社区居民信息管理系统</h1>
+        <span class="sub" id="who"></span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" title="切换主题">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">暗色</span>
+        </button>
+        <button type="button" class="btn secondary" id="logout">退出登录</button>
+      </div>
+    </header>
+    <div class="layout">
+      <nav class="tabs" id="nav"></nav>
+      <main id="main"></main>
+    </div>
+    <div class="modal-bg" id="modal">
+      <div class="modal" id="modalInner"></div>
+    </div>
+    <script src="/js/api.js"></script>
+    <script src="/js/home.js"></script>
+    <script>
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      function setTheme(dark) {
+        if (dark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeIcon.textContent = '☀️';
+          themeText.textContent = '亮色';
+          localStorage.setItem('theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          themeIcon.textContent = '🌙';
+          themeText.textContent = '暗色';
+          localStorage.setItem('theme', 'light');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') {
+        setTheme(true);
+      }
+
+      themeToggle.onclick = function() {
+        const isDark = document.documentElement.hasAttribute('data-theme');
+        setTheme(!isDark);
+        if (window.rerenderCharts) rerenderCharts();
+      };
+    </script>
+  </body>
+</html>

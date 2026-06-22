@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录 - 社区居民信息管理系统</title>
+    <link rel="stylesheet" href="/css/app.css" />
+    <style>
+      body {
+        margin: 0;
+        background: url('/bg.png') center/cover no-repeat;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .login-wrap {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 14px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      .login-wrap label {
+        display: block;
+        margin-top: 12px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .login-wrap input {
+        width: 100%;
+        margin-top: 6px;
+      }
+      .login-wrap button {
+        width: 100%;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-wrap">
+      <h1>社区居民信息管理系统</h1>
+      <p class="muted">网格化 · 数字化管理</p>
+      <form id="loginForm">
+        <label>用户名 <input name="username" required autocomplete="username" /></label>
+        <label>密码 <input name="password" type="password" required autocomplete="current-password" /></label>
+        <p style="margin-top: 16px"><button class="btn" type="submit">登录</button></p>
+      </form>
+      <div class="hint">
+        演示账号（首次启动自动写入数据库）：<br />
+        超级管理员 <strong>admin</strong> / admin123<br />
+        社区管理员 <strong>community</strong> / community123<br />
+        网格员 <strong>grid</strong> / grid123
+      </div>
+    </div>
+    <script>
+      document.getElementById("loginForm").onsubmit = async function (e) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: fd.get("username"),
+            password: fd.get("password"),
+          }),
+        });
+        const j = await res.json();
+        if (j.code !== 0) {
+          alert(j.message || "登录失败");
+          return;
+        }
+        sessionStorage.setItem("token", j.data.token);
+        sessionStorage.setItem("role", j.data.role);
+        sessionStorage.setItem("realName", j.data.realName || "");
+        location.href = "/pages/home.html";
+      };
+    </script>
+  </body>
+</html>
